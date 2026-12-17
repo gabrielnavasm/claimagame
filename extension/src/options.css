@@ -1,0 +1,14 @@
+body { font:14px/1.5 system-ui, sans-serif; max-width:640px; margin:24px auto; padding:0 16px; color:#222; }
+label { display:block; margin:8px 0; }
+input[type=number] { width:56px; }
+table { border-collapse:collapse; margin:16px 0; width:100%; }
+th, td { border-bottom:1px solid #ddd; padding:6px 8px; text-align:left; font-size:13px; }
+.note { color:#666; font-size:12px; }
+#saved { color:#2b7a4b; font-size:12px; }
+h2 { font-size:16px; margin-top:24px; }
+.dot { display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:6px; background:#d33; }
+.dot.on { background:#2b7a4b; }
+button { padding:4px 10px; cursor:pointer; }
+.times { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin:8px 0; }
+.times .t { display:inline-flex; gap:2px; align-items:center; }
+.times .t button { padding:0 6px; }

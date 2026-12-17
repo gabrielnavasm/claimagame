@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <title>Claimagame: configurações</title>
+  <link rel="stylesheet" href="options.css" />
+</head>
+<body>
+  <h1>Claimagame: configurações</h1>
+
+  <h2>Contas</h2>
+  <p class="note">Entre em cada loja pelo botão abaixo. O login é feito no site oficial da loja, numa aba normal do Chrome; a extensão só usa a sessão que fica salva no navegador. Ela nunca vê sua senha.</p>
+  <table>
+    <thead><tr><th>Loja</th><th>Status</th><th></th></tr></thead>
+    <tbody id="accounts"></tbody>
+  </table>
+  <button id="recheckLogins">Atualizar status</button>
+
+  <h2>Busca e resgate</h2>
+  <div class="times">
+    <span>Verificar todo dia às:</span>
+    <span id="checkTimes"></span>
+    <button id="addTime" type="button">+ horário</button>
+  </div>
+  <p class="note">Padrão: 2 vezes ao dia (09:00 e 21:00). Jogo novo encontrado é resgatado sozinho nas lojas marcadas abaixo.</p>
+  <label><input type="checkbox" id="notify" /> Notificar jogos novos e resgates</label>
+  <label><input type="checkbox" id="steamIncludeDlc" /> Steam: incluir DLCs grátis</label>
+  <table>
+    <thead><tr><th>Plataforma</th><th>Buscar</th><th>Resgatar sozinho</th><th>Como resgata</th></tr></thead>
+    <tbody id="platforms"></tbody>
+  </table>
+  <p class="note">A extensão não pede nem guarda senha. "Conectar a conta" significa estar logado na loja neste Chrome; o resgate usa essa sessão.</p>
+  <p id="saved"></p>
+  <script src="options.js" type="module"></script>
+</body>
+</html>

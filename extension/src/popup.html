@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <header>
+    <h1>Claimagame</h1>
+    <div class="actions">
+      <button id="refresh" title="Verificar agora">↻ Verificar</button>
+      <button id="claimAll" title="Resgatar todos da Steam e GOG">Resgatar todos</button>
+      <button id="copyAll" title="Copiar uma mensagem com todos os jogos para mandar aos amigos">Copiar todos</button>
+    </div>
+  </header>
+  <section id="accounts" class="accounts"></section>
+  <p id="meta" class="meta"></p>
+  <ul id="list" class="list"></ul>
+  <footer>
+    <span><a href="#" id="options">Configurações</a> · v<span id="ver"></span></span>
+    <span>Dados de GOG/Amazon: <a href="https://www.gamerpower.com" target="_blank">GamerPower</a></span>
+  </footer>
+  <section class="credits">
+    <div>Criado por: <strong>Gabriel Navas Marques</strong></div>
+    <div>Email: <a href="mailto:gabrielnavasm@gmail.com">gabrielnavasm@gmail.com</a></div>
+    <div class="pix">Me ajude a comprar mais jogos! 😁<br />
+      Pix (chave aleatória):<br /><span id="pixKey" class="key">b65a66f1-7983-47f9-98c1-80fd6504a0e6</span>
+      <button id="copyPix" title="Copiar a chave Pix">Copiar Pix</button>
+    </div>
+    <div><a href="https://github.com/gabrielnavasm/claimagame" target="_blank">github.com/gabrielnavasm/claimagame</a></div>
+  </section>
+  <script src="popup.js" type="module"></script>
+</body>
+</html>
