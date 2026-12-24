@@ -94,5 +94,12 @@ document.getElementById('recheckLogins').onclick = renderAccounts;
 // Quando o usuário volta para esta aba depois de logar, atualiza o status.
 window.addEventListener('focus', renderAccounts);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) renderAccounts(); });
+const ggdealsKey = document.getElementById('ggdealsKey');
+chrome.storage.local.get('ggdealsKey').then((s) => (ggdealsKey.value = s.ggdealsKey ?? ''));
+ggdealsKey.addEventListener('change', async () => {
+  await chrome.storage.local.set({ ggdealsKey: ggdealsKey.value.trim() });
+  document.getElementById('saved').textContent = 'Chave salva.';
+  setTimeout(() => (document.getElementById('saved').textContent = ''), 1500);
+});
 load();
 renderAccounts();

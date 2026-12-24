@@ -13,9 +13,20 @@
       <button id="copyAll" title="Copiar uma mensagem com todos os jogos para mandar aos amigos">Copiar todos</button>
     </div>
   </header>
+  <form id="searchForm" class="search">
+    <input id="q" type="search" placeholder="Buscar preço de um jogo (ex.: Elden Ring)" aria-label="Nome do jogo" />
+    <button type="submit">Buscar</button>
+  </form>
+  <section id="prices" hidden>
+    <button id="back" type="button">← Voltar aos jogos grátis</button>
+    <div id="pricesBody"></div>
+    <p class="source">Mínimas históricas: <a href="https://gg.deals" target="_blank">GG.deals</a></p>
+  </section>
+  <main id="home">
   <section id="accounts" class="accounts"></section>
   <p id="meta" class="meta"></p>
   <ul id="list" class="list"></ul>
+  </main>
   <footer>
     <span><a href="#" id="options">Configurações</a> · v<span id="ver"></span></span>
     <span>Dados de GOG/Amazon: <a href="https://www.gamerpower.com" target="_blank">GamerPower</a></span>
@@ -30,5 +41,6 @@
     <div><a href="https://github.com/gabrielnavasm/claimagame" target="_blank">github.com/gabrielnavasm/claimagame</a></div>
   </section>
   <script src="popup.js" type="module"></script>
+  <script src="search.js" type="module"></script>
 </body>
 </html>

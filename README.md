@@ -8,6 +8,7 @@ Extensão para Google Chrome que encontra jogos grátis (100% de desconto, para 
 - Notificações de jogos novos e de resgates.
 - Botão **Copiar** em cada jogo e **Copiar todos** para mandar uma mensagem organizada aos amigos (nome, loja, prazo e link).
 - Aviso claro quando uma DLC não pode ser resgatada porque você não tem o jogo base.
+- **Busca de preços**: pesquise um jogo pelo nome e veja o preço atual no Brasil e a mínima histórica.
 - Clique na foto ou no nome do jogo para abrir a página dele.
 
 ## Instalação
@@ -15,6 +16,17 @@ Extensão para Google Chrome que encontra jogos grátis (100% de desconto, para 
 2. Abra `chrome://extensions` e ligue o **Modo do desenvolvedor**.
 3. Clique em **Carregar sem compactação** e escolha a pasta `extension`.
 4. Nas **Configurações** da extensão, use os botões **Entrar** para fazer login em cada loja.
+
+## Busca de preços e mínima histórica
+| O que aparece | De onde vem |
+|---|---|
+| Preço atual na Steam e na GOG, em reais | APIs das próprias lojas |
+| Menor preço atual e mínima histórica no Brasil, separados em lojas oficiais e revendedores de chaves | [GG.deals](https://gg.deals), com uma chave gratuita por pessoa |
+| Epic, Nuuvem, Instant Gaming, G2A e Eneba | Botão que abre a busca da loja, porque elas não têm API pública de preço |
+
+Para ligar a mínima histórica, gere uma chave em [gg.deals/api](https://gg.deals/api/) e cole em **Configurações → Busca de preços**. A API não diz em qual loja foi a mínima; o link para o GG.deals mostra.
+
+Chaves de revendedores podem ter trava de região. Confira se a chave ativa no Brasil antes de comprar.
 
 ## Como cada loja funciona
 | Loja | Onde busca | Como resgata |
@@ -26,7 +38,7 @@ Extensão para Google Chrome que encontra jogos grátis (100% de desconto, para 
 
 ## Privacidade e segurança
 - A extensão **não pede e não guarda senha**. "Conectar a conta" significa estar logado na loja neste Chrome; o resgate usa essa sessão.
-- Nenhum dado sai do seu navegador além das requisições às próprias lojas e à API do GamerPower.
+- Nenhum dado sai do seu navegador além das requisições às próprias lojas, à API do GamerPower e, quando você busca um preço, às buscas da Steam e da GOG (nome do jogo) e à API do GG.deals (código do jogo e sua chave).
 - A extensão **não resolve captchas**.
 
 ## Limitações
