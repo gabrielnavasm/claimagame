@@ -1,8 +1,6 @@
 // Tela de busca de preços do popup.
-import { searchGames, getPrices, getKey, formatMoney } from './prices.js';
+import { searchGames, getGogPrice, getLows, normalize, SEARCH_LINKS, gogSearchUrl, formatMoney } from './prices.js';
 
-const NAMES = { steam: 'Steam', epic: 'Epic', gog: 'GOG', amazon: 'Amazon' };
-const TYPE_LABEL = { dlc: 'DLC', package: 'Pacote' };
 const $ = (id) => document.getElementById(id);
 
 let run = 0; // descarta respostas de uma busca antiga
@@ -29,19 +27,6 @@ function close() {
   $('home').hidden = false;
 }
 
-function showError(e) {
-  const box = el('div', 'empty', e.message);
-  if (e.code === 'nokey' || e.code === 'badkey') {
-    if (e.code === 'nokey') box.textContent = 'Para buscar preços, cadastre sua chave gratuita do IsThereAnyDeal.';
-    const btn = el('button', 'block', 'Abrir Configurações');
-    btn.onclick = () => chrome.runtime.openOptionsPage();
-    box.append(btn);
-  }
-  show(box);
-}
-
-const normalize = (s) => s.toLowerCase().normalize('NFKD').replace(/[^\p{L}\p{N}]/gu, '');
-
 async function search(title) {
   const mine = ++run;
   show(el('div', 'empty', 'Buscando...'));
@@ -50,10 +35,10 @@ async function search(title) {
     if (mine !== run) return;
     results = found;
     const exact = found.filter((g) => normalize(g.title) === normalize(title));
-    if (exact.length === 1) return await openGame(exact[0]);
+    if (exact.length === 1) return openGame(exact[0]);
     showResults();
   } catch (e) {
-    if (mine === run) showError(e);
+    if (mine === run) show(el('div', 'empty', e.message));
   }
 }
 
@@ -66,92 +51,112 @@ function showResults() {
       img.alt = '';
       if (g.image) img.src = g.image;
       row.append(img, el('span', 'title', g.title));
-      if (TYPE_LABEL[g.type]) row.append(el('span', 'badge', TYPE_LABEL[g.type]));
+      if (g.price) row.append(el('span', 'none', formatMoney(g.price)));
       row.onclick = () => openGame(g);
       return row;
     })
   );
 }
 
-async function openGame(game) {
-  const mine = ++run;
-  show(el('div', 'empty', `Buscando preços de ${game.title}...`));
-  try {
-    const rows = await getPrices(game.id);
-    if (mine === run) showPrices(game, rows);
-  } catch (e) {
-    if (mine === run) showError(e);
-  }
+function link(text, url, title) {
+  const a = el('a', 'price', text);
+  a.href = url;
+  a.target = '_blank';
+  a.rel = 'noreferrer';
+  if (title) a.title = title;
+  return a;
 }
 
-const fmtDay = (iso) => new Date(iso).toLocaleDateString('pt-BR');
-const fmtMonth = (iso) => new Date(iso).toLocaleDateString('pt-BR', { month: '2-digit', year: 'numeric' });
+function shopRow(name, ...cell) {
+  const tr = el('tr');
+  const td = el('td');
+  td.append(...cell);
+  tr.append(el('td', 'shop', name), td);
+  return tr;
+}
 
-function showPrices(game, rows) {
-  const nodes = [el('h2', 'game', game.title)];
-  // Só compara valores em reais: moedas diferentes não são comparáveis.
-  const lowsBRL = rows.filter((r) => r.low?.currency === 'BRL').map((r) => r.low.amount);
-  const best = lowsBRL.length ? Math.min(...lowsBRL) : null;
+function priceCell(price, url) {
+  const nodes = [link(formatMoney(price), url, 'Abrir na loja')];
+  if (price.cut > 0) nodes.push(el('span', 'cut', `-${price.cut}%`));
+  return nodes;
+}
 
-  const table = el('table', 'prices');
-  const head = el('tr');
-  head.append(el('th', '', 'Loja'), el('th', '', 'Agora'), el('th', '', 'Menor preço registrado'));
-  table.append(head);
+function openGame(game) {
+  const mine = ++run;
+  const steamUrl = `https://store.steampowered.com/app/${game.appid}/`;
 
-  for (const r of rows) {
-    const tr = el('tr');
-    tr.dataset.platform = r.platform;
-    tr.append(el('td', 'shop', NAMES[r.platform]));
-    if (!r.current && !r.low) {
-      const td = el('td', 'none', r.covered ? 'Sem preço para este jogo' : 'Loja sem preços do Brasil na fonte');
-      td.colSpan = 2;
-      tr.append(td);
-      table.append(tr);
-      continue;
-    }
+  const lows = el('div', 'lows', 'Buscando mínima histórica...');
+  const shops = el('table', 'prices');
+  const gogRow = shopRow('GOG', el('span', 'none', 'Buscando...'));
+  const query = encodeURIComponent(game.title.replace(/[™®©]/g, '').trim());
+  const linkRows = (keyshop) =>
+    SEARCH_LINKS.filter((s) => !!s.keyshop === keyshop).map((s) => shopRow(s.name, link('Ver preço na loja ↗', s.url(query))));
 
-    const now = el('td');
-    if (r.current) {
-      const price = el(r.current.url ? 'a' : 'span', 'price', formatMoney(r.current));
-      if (r.current.url) {
-        price.href = r.current.url;
-        price.target = '_blank';
-        price.rel = 'noreferrer';
-        price.title = 'Abrir na loja';
-      }
-      now.append(price);
-      if (r.current.cut > 0) now.append(el('span', 'cut', `-${r.current.cut}%`));
-    } else now.append(el('span', 'none', 'Sem preço agora'));
+  shops.append(
+    shopRow('Steam', ...(game.price ? priceCell(game.price, steamUrl) : [link('Sem preço: ver na loja ↗', steamUrl)])),
+    gogRow,
+    ...linkRows(false)
+  );
+  const keyshops = el('table', 'prices');
+  keyshops.append(...linkRows(true));
 
-    const low = el('td');
-    if (r.low) {
-      const isBest = r.low.currency === 'BRL' && r.low.amount === best;
-      low.append(el('span', isBest ? 'price best' : 'price', formatMoney(r.low)));
-      if (r.low.date) low.append(el('div', 'when', `em ${fmtDay(r.low.date)}`));
-      if (r.since) low.append(el('div', 'when', `registros desde ${fmtMonth(r.since)}`));
-    } else low.append(el('span', 'none', 'Sem registro'));
-
-    tr.append(now, low);
-    table.append(tr);
-  }
-  nodes.push(table);
-
-  if (rows.some((r) => [r.current, r.low].some((p) => p && p.currency !== 'BRL'))) {
-    nodes.push(el('p', 'warn', 'Atenção: a fonte devolveu preços em outra moeda; eles podem não valer para o Brasil.'));
-  }
+  const nodes = [
+    el('h2', 'game', game.title),
+    lows,
+    el('h3', '', 'Lojas oficiais'),
+    shops,
+    el('h3', '', 'Revendedores de chaves'),
+    keyshops,
+    el('p', 'warn', 'Antes de comprar chave, confira se ela ativa no Brasil: muitas são só para Europa ou EUA.'),
+  ];
   if (results.length > 1) {
-    const other = el('button', 'block', 'Ver outras edições e resultados');
+    const other = el('button', 'block', 'Ver outros resultados');
     other.onclick = () => { run++; showResults(); };
     nodes.push(other);
   }
   show(...nodes);
+
+  // Cada fonte responde no seu tempo; se uma falha, as outras continuam na tela.
+  getGogPrice(game.title)
+    .then((p) => (p ? priceCell(p, p.url) : [link('Não achei: buscar na GOG ↗', gogSearchUrl(game.title))]))
+    .catch((e) => [el('span', 'none', e.message)])
+    .then((cell) => mine === run && gogRow.lastChild.replaceChildren(...cell));
+  getLows(game.appid)
+    .then(lowsTable)
+    .catch(lowsError)
+    .then((content) => mine === run && lows.replaceChildren(...content));
 }
 
-$('searchForm').addEventListener('submit', async (e) => {
+function lowsTable(data) {
+  if (!data) return [el('span', 'none', 'O GG.deals não tem este jogo.')];
+  const table = el('table', 'prices');
+  const head = el('tr');
+  head.append(el('th'), el('th', '', 'Menor agora'), el('th', '', 'Mínima histórica'));
+  table.append(head);
+  for (const [name, group] of [['Lojas oficiais', data.official], ['Revendedores', data.keyshops]]) {
+    const tr = el('tr');
+    tr.append(
+      el('td', 'shop', name),
+      el('td', 'price', group.now ? formatMoney(group.now) : '–'),
+      el('td', 'price best', group.low ? formatMoney(group.low) : '–')
+    );
+    table.append(tr);
+  }
+  const source = el('p', 'source', 'Em qual loja e quando: ');
+  source.append(link('ver no GG.deals ↗', data.url));
+  return [table, source];
+}
+
+function lowsError(e) {
+  if (e.code !== 'nokey') return [el('span', 'none', e.message)];
+  const btn = el('button', 'block', 'Cadastrar chave');
+  btn.onclick = () => chrome.runtime.openOptionsPage();
+  return [el('span', 'none', 'Para ver a mínima histórica, cadastre sua chave gratuita do GG.deals.'), btn];
+}
+
+$('searchForm').addEventListener('submit', (e) => {
   e.preventDefault();
   const title = $('q').value.trim();
-  if (!title) return;
-  if (!(await getKey())) return showError({ code: 'nokey' });
-  search(title);
+  if (title) search(title);
 });
 $('back').onclick = close;

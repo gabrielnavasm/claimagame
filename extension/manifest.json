@@ -28,7 +28,7 @@
     "https://www.gog.com/*",
     "https://*.gog.com/*",
     "https://www.gamerpower.com/*",
-    "https://api.isthereanydeal.com/*",
+    "https://api.gg.deals/*",
     "https://*.amazon.com/*"
   ],
   "content_scripts": [
