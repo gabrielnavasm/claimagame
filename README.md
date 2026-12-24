@@ -8,6 +8,7 @@ Extensão para Google Chrome que encontra jogos grátis (100% de desconto, para 
 - Notificações de jogos novos e de resgates.
 - Botão **Copiar** em cada jogo e **Copiar todos** para mandar uma mensagem organizada aos amigos (nome, loja, prazo e link).
 - Aviso claro quando uma DLC não pode ser resgatada porque você não tem o jogo base.
+- **Busca de preços**: pesquise um jogo pelo nome e veja, em cada loja, o preço atual no Brasil e o menor preço já registrado.
 - Clique na foto ou no nome do jogo para abrir a página dele.
 
 ## Instalação
@@ -15,6 +16,13 @@ Extensão para Google Chrome que encontra jogos grátis (100% de desconto, para 
 2. Abra `chrome://extensions` e ligue o **Modo do desenvolvedor**.
 3. Clique em **Carregar sem compactação** e escolha a pasta `extension`.
 4. Nas **Configurações** da extensão, use os botões **Entrar** para fazer login em cada loja.
+
+## Busca de preços e mínima histórica
+Os dados vêm do [IsThereAnyDeal](https://isthereanydeal.com), que exige uma chave gratuita por pessoa:
+1. Crie uma conta e registre um app em [isthereanydeal.com/apps/my](https://isthereanydeal.com/apps/my/).
+2. Cole a API key em **Configurações → Busca de preços**.
+
+A mínima é a menor registrada pelo IsThereAnyDeal para o Brasil, que pode não cobrir desde o lançamento do jogo. O popup mostra desde quando há registros. Lojas que a fonte não cobre no Brasil aparecem sem preço.
 
 ## Como cada loja funciona
 | Loja | Onde busca | Como resgata |
@@ -26,7 +34,7 @@ Extensão para Google Chrome que encontra jogos grátis (100% de desconto, para 
 
 ## Privacidade e segurança
 - A extensão **não pede e não guarda senha**. "Conectar a conta" significa estar logado na loja neste Chrome; o resgate usa essa sessão.
-- Nenhum dado sai do seu navegador além das requisições às próprias lojas e à API do GamerPower.
+- Nenhum dado sai do seu navegador além das requisições às próprias lojas, à API do GamerPower e, quando você busca um preço, à API do IsThereAnyDeal (nome do jogo e sua chave).
 - A extensão **não resolve captchas**.
 
 ## Limitações

@@ -39,3 +39,23 @@ body { width:420px; }
 .credits .pix { margin:4px 0; }
 .credits button { font-size:10px; padding:1px 6px; margin-left:4px; }
 .credits .key { font-family:ui-monospace, monospace; font-size:10px; color:var(--fg); user-select:all; }
+[hidden] { display:none !important; }
+.search { display:flex; gap:6px; padding:8px 12px 0; }
+.search input { flex:1; min-width:0; background:var(--card); color:var(--fg); border:1px solid #333842; border-radius:6px; padding:5px 8px; font:inherit; }
+#prices { padding:8px 12px; }
+#pricesBody { max-height:380px; overflow-y:auto; margin-top:8px; }
+.result { display:flex; align-items:center; gap:8px; width:100%; margin-bottom:6px; padding:6px; text-align:left; }
+.result img { width:72px; height:34px; object-fit:cover; border-radius:4px; background:#000; flex-shrink:0; }
+.result .title { flex:1; min-width:0; font-weight:600; }
+.game { font-size:14px; margin:0 0 6px; }
+table.prices { width:100%; border-collapse:collapse; background:var(--card); border-radius:8px; }
+.prices th { font-size:11px; font-weight:400; color:var(--muted); }
+.prices th, .prices td { text-align:left; vertical-align:top; padding:7px 8px; }
+.prices tr + tr { border-top:1px solid #2a2e35; }
+.prices .shop, .prices .price { font-weight:600; }
+.prices .best { color:var(--ok); }
+.prices .cut { margin-left:6px; font-size:11px; color:var(--ok); }
+.prices .when, .none, .source { font-size:11px; color:var(--muted); }
+.source { margin:8px 0 0; }
+.warn { font-size:11px; color:var(--warn); margin:8px 0 0; }
+.block { display:block; margin:8px auto 0; }
