@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Claimagame — Jogos grátis",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "homepage_url": "https://github.com/gabrielnavasm/claimagame",
   "description": "Encontra jogos grátis na Steam, Epic, GOG e Amazon (Prime/Luna) e resgata usando a conta já logada no navegador.",
   "icons": {
