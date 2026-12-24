@@ -16,9 +16,6 @@ async function getJson(url, source) {
     throw new PriceError('network', `Não consegui falar com ${source}.`);
   }
   if (res.status === 429) throw new PriceError('limit', `Muitas buscas seguidas em ${source}. Tente de novo em alguns minutos.`);
-  if (source === 'GG.deals' && [400, 401, 403].includes(res.status)) {
-    throw new PriceError('badkey', 'O GG.deals recusou a consulta. Confira a chave nas Configurações.');
-  }
   if (!res.ok) throw new PriceError('http', `${source} respondeu HTTP ${res.status}.`);
   return res.json();
 }
@@ -73,9 +70,19 @@ export async function getLows(appid) {
   const key = await getGgDealsKey();
   if (!key) throw new PriceError('nokey', 'Falta a chave do GG.deals.');
   const params = new URLSearchParams({ key, ids: String(appid), region: 'br' });
-  const json = await getJson(`https://api.gg.deals/v1/prices/by-steam-app-id/?${params}`, 'GG.deals');
+  let res;
+  try {
+    res = await fetch(`https://api.gg.deals/v1/prices/by-steam-app-id/?${params}`, { credentials: 'omit' });
+  } catch (_) {
+    throw new PriceError('network', 'Não consegui falar com o GG.deals.');
+  }
+  const json = await res.json().catch(() => null);
+  if (!res.ok || !json?.success) {
+    // Repassa o motivo dado pelo GG.deals: chave errada, limite e bloqueio pedem soluções diferentes.
+    const reason = json?.data?.message ?? 'sem explicação';
+    throw new PriceError('refused', `O GG.deals recusou a consulta (HTTP ${res.status}): ${reason}`);
+  }
   const game = json.data?.[appid];
-  if (!json.success) throw new PriceError('http', 'O GG.deals recusou a consulta. Confira a chave nas Configurações.');
   if (!game) return null;
   const { currency, ...p } = game.prices;
   const money = (v) => (v == null ? null : { amount: Number(v), currency });

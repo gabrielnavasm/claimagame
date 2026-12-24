@@ -1,3 +1,5 @@
+import { getLows } from './prices.js';
+
 const HOW = {
   steam: 'Automático em aba de fundo',
   gog: 'Automático em aba de fundo (giveaway da home)',
@@ -98,8 +100,15 @@ const ggdealsKey = document.getElementById('ggdealsKey');
 chrome.storage.local.get('ggdealsKey').then((s) => (ggdealsKey.value = s.ggdealsKey ?? ''));
 ggdealsKey.addEventListener('change', async () => {
   await chrome.storage.local.set({ ggdealsKey: ggdealsKey.value.trim() });
-  document.getElementById('saved').textContent = 'Chave salva.';
-  setTimeout(() => (document.getElementById('saved').textContent = ''), 1500);
+  const status = document.getElementById('keyStatus');
+  if (!ggdealsKey.value.trim()) return (status.textContent = 'Chave removida.');
+  status.textContent = 'Chave salva. Testando...';
+  try {
+    await getLows(1245620); // Elden Ring, só para validar a chave
+    status.textContent = 'Chave salva e funcionando.';
+  } catch (e) {
+    status.textContent = `Chave salva, mas não funcionou. ${e.message}`;
+  }
 });
 load();
 renderAccounts();
